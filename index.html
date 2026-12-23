@@ -856,8 +856,9 @@ function showReviewAuthForm(formToShow) {
 }
 
 document.getElementById("show-signin").addEventListener("click", () => {
-  const returnTo = "https://addu-dive-hub.com/?boli_auth=1#reviews";
-  window.location.href = "https://boli-master.hishamdipu.workers.dev/?returnTo=" + encodeURIComponent(returnTo);
+  // Keep sign-in on Addu Dive Hub so this page's BOLI Supabase client
+  // receives and persists the authenticated session used by the review form.
+  showReviewAuthForm(signinForm);
 });
 document.getElementById("show-signup").addEventListener("click", () => {
   showReviewAuthForm(signupForm);
