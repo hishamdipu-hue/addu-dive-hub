@@ -957,10 +957,17 @@ async function initReviewAuth() {
     reviewSession = data.session ? data.session.user : null;
     await loadReviewMemberProfile();
     await loadReviews();
-    if (new URLSearchParams(window.location.search).get("boli_auth") === "1" && reviewSession) {
-      document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      history.replaceState(null, "", window.location.pathname + "#reviews");
-      authStatus.textContent = "You are back on Addu Dive Hub with your BOLI account connected. You can now write a review.";
+    if (new URLSearchParams(window.location.search).get("boli_auth") === "1") {
+      // After Supabase restores the session and the member profile has loaded,
+      // take the member directly to the review form rather than the section heading.
+      const destination = !writePanel.hidden ? writePanel : (memberPanel.hidden ? authPanel : memberPanel);
+      destination.scrollIntoView({ behavior: "smooth", block: "center" });
+      history.replaceState(null, "", window.location.pathname + "#review-write-panel");
+      authStatus.textContent = reviewSession
+        ? (!writePanel.hidden
+            ? "Your BOLI account is connected. The review form is ready below."
+            : "Your account returned successfully, but review access could not be verified. Check the membership message below.")
+        : "Email confirmation is complete. Sign in with your BOLI account to open the review form.";
     }
   } catch (error) {
     console.error("BOLI authentication initialization failed:", error);
@@ -995,7 +1002,7 @@ signupForm.addEventListener("submit", async event => {
       password,
       options: {
         data: { full_name: name },
-        emailRedirectTo: "https://addu-dive-hub.com/?boli_auth=1#reviews"
+        emailRedirectTo: "https://addu-dive-hub.com/?boli_auth=1#review-write-panel"
       }
     });
     if (error) throw error;
@@ -1008,7 +1015,7 @@ signupForm.addEventListener("submit", async event => {
       authStatus.textContent = reviewMemberProfile && ["pending", "approved"].includes(reviewMemberProfile.status)
         ? "Your BOLI account is ready. You can now write a review."
         : "Your BOLI account was created. Confirm your email if requested, then sign in. Revoked memberships cannot submit reviews.";
-      window.location.assign("https://addu-dive-hub.com/?boli_auth=1#reviews");
+      window.location.assign("https://addu-dive-hub.com/?boli_auth=1#review-write-panel");
     } else {
       showReviewAuthForm(signinForm);
       document.getElementById("signin-email").value = email;
@@ -1110,7 +1117,7 @@ signinForm.addEventListener("submit", async event => {
     await loadReviewMemberProfile();
     updateReviewAuthUI();
     await loadReviews();
-    window.location.assign("https://addu-dive-hub.com/?boli_auth=1#reviews");
+    window.location.assign("https://addu-dive-hub.com/?boli_auth=1#review-write-panel");
   } catch (error) {
     console.error("BOLI sign-in failed:", error);
     authStatus.textContent = error.message || "Sign-in failed. Check your BOLI email and password.";
