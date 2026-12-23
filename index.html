@@ -856,11 +856,11 @@ function showReviewAuthForm(formToShow) {
 }
 
 document.getElementById("show-signin").addEventListener("click", () => {
-  const returnTo = "https://addu-dive-hub.com/";
+  const returnTo = "https://addu-dive-hub.com/?boli_auth=1#reviews";
   window.location.href = "https://boli-master.hishamdipu.workers.dev/?returnTo=" + encodeURIComponent(returnTo);
 });
 document.getElementById("show-signup").addEventListener("click", () => {
-  const returnTo = "https://addu-dive-hub.com/";
+  const returnTo = "https://addu-dive-hub.com/?boli_auth=1#reviews";
   window.location.href = "https://boli-master.hishamdipu.workers.dev/?signup=1&returnTo=" + encodeURIComponent(returnTo);
 });
 document.getElementById("show-reset-password").addEventListener("click", () => showReviewAuthForm(resetRequestForm));
@@ -960,7 +960,7 @@ async function initReviewAuth() {
     if (new URLSearchParams(window.location.search).get("boli_auth") === "1" && reviewSession) {
       document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
       history.replaceState(null, "", window.location.pathname + "#reviews");
-      authStatus.textContent = "BOLI sign-in successful. You can now write a review.";
+      authStatus.textContent = "You are back on Addu Dive Hub with your BOLI account connected. You can now write a review.";
     }
   } catch (error) {
     console.error("BOLI authentication initialization failed:", error);
