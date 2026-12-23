@@ -550,7 +550,7 @@ let reviewSession = null;
 
 if (window.supabase) {
   supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  boliAuthClient = window.supabase.createClient(BOLI_SUPABASE_URL, BOLI_SUPABASE_KEY);
+  boliAuthClient = window.supabase.createClient(BOLI_SUPABASE_URL, BOLI_SUPABASE_KEY, { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, flowType: "implicit" } });
 }
 
 /* Navigation */
@@ -827,12 +827,26 @@ async function initReviewAuth() {
     await loadReviews();
 
     if (new URLSearchParams(window.location.search).get("review_auth") === "1") {
-      const destination = !writePanel.hidden ? writePanel : (memberPanel.hidden ? authPanel : memberPanel);
+      const callbackParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const callbackError = new URLSearchParams(window.location.search).get("error_description")
+        || callbackParams.get("error_description")
+        || new URLSearchParams(window.location.search).get("error")
+        || callbackParams.get("error");
+      if (!reviewSession && !callbackError) {
+        // Allow the browser client to finish restoring the OAuth tokens from the callback URL.
+        await new Promise(resolve => setTimeout(resolve, 350));
+        const refreshed = await boliAuthClient.auth.getSession();
+        if (!refreshed.error) reviewSession = refreshed.data.session ? refreshed.data.session.user : null;
+      }
+      const destination = reviewSession ? writePanel : authPanel;
       destination.scrollIntoView({ behavior: "smooth", block: "center" });
       history.replaceState(null, "", window.location.pathname + "#review-write-panel");
       authStatus.textContent = reviewSession
         ? "Google sign-in successful. The review form is ready below."
-        : "Google sign-in did not complete. Please try again.";
+        : callbackError
+          ? "Google sign-in error: " + callbackError
+          : "Google did not return an active session. Check that Google OAuth is enabled and its callback URL matches the Supabase project's callback URL.";
+      updateReviewAuthUI();
     }
   } catch (error) {
     console.error("Google review authentication initialization failed:", error);
