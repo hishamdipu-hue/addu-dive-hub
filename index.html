@@ -550,7 +550,7 @@ let reviewSession = null;
 
 if (window.supabase) {
   supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  boliAuthClient = window.supabase.createClient(BOLI_SUPABASE_URL, BOLI_SUPABASE_KEY, { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, flowType: "implicit" } });
+  boliAuthClient = window.supabase.createClient(BOLI_SUPABASE_URL, BOLI_SUPABASE_KEY, { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, flowType: "pkce" } });
 }
 
 /* Navigation */
