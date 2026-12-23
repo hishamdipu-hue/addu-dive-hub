@@ -860,8 +860,7 @@ document.getElementById("show-signin").addEventListener("click", () => {
   window.location.href = "https://boli-master.hishamdipu.workers.dev/?returnTo=" + encodeURIComponent(returnTo);
 });
 document.getElementById("show-signup").addEventListener("click", () => {
-  const returnTo = "https://addu-dive-hub.com/?boli_auth=1#reviews";
-  window.location.href = "https://boli-master.hishamdipu.workers.dev/?signup=1&returnTo=" + encodeURIComponent(returnTo);
+  showReviewAuthForm(signupForm);
 });
 document.getElementById("show-reset-password").addEventListener("click", () => showReviewAuthForm(resetRequestForm));
 document.getElementById("back-to-signin").addEventListener("click", () => showReviewAuthForm(signinForm));
@@ -993,7 +992,10 @@ signupForm.addEventListener("submit", async event => {
     const { data, error } = await boliAuthClient.auth.signUp({
       email,
       password,
-      options: { data: { full_name: name } }
+      options: {
+        data: { full_name: name },
+        emailRedirectTo: "https://addu-dive-hub.com/?boli_auth=1#reviews"
+      }
     });
     if (error) throw error;
     signupForm.reset();
@@ -1004,11 +1006,12 @@ signupForm.addEventListener("submit", async event => {
       updateReviewAuthUI();
       authStatus.textContent = reviewMemberProfile && ["pending", "approved"].includes(reviewMemberProfile.status)
         ? "Your BOLI account is ready. You can now write a review."
-        : "Your BOLI account was created. Confirm your email if requested, then sign in. Revoked memberships cannot submit reviews."
+        : "Your BOLI account was created. Confirm your email if requested, then sign in. Revoked memberships cannot submit reviews.";
+      document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
     } else {
       showReviewAuthForm(signinForm);
       document.getElementById("signin-email").value = email;
-      authStatus.textContent = "Registration started. Check your email for BOLI confirmation instructions, then sign in. You can post a review while signed in; BOLI membership approval is separate."
+      authStatus.textContent = "Your BOLI account has been created. Check your email and confirm your address. The confirmation link will return you to Addu Dive Hub reviews; then sign in to continue.";
     }
   } catch (error) {
     console.error("BOLI registration failed:", error);
