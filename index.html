@@ -977,11 +977,11 @@ document.getElementById("review-form").addEventListener("submit", async event =>
       name,
       rating,
       message,
-      status: "pending"
+      status: "approved"
     });
     if (error) throw error;
 
-    reviewStatus.textContent = "Thank you! Your review has been submitted and is awaiting approval.";
+    reviewStatus.textContent = "Thank you! Your review is now published and visible to everyone.";
     document.getElementById("review-message").value = "";
     document.getElementById("review-rating").value = "5";
     await loadReviews();
