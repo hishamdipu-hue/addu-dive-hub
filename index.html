@@ -342,12 +342,50 @@ button:disabled { opacity: .55; cursor: not-allowed; }
     <p class="text-gold uppercase tracking-[.25em] text-xs mb-3">See the ocean for yourself</p>
     <h2 class="section-title mb-8">DIVE WITH US</h2>
     <div class="relative w-full overflow-hidden rounded-2xl gold-border" style="aspect-ratio:16/9">
-      <iframe class="absolute inset-0 w-full h-full"
-        src="https://www.youtube-nocookie.com/embed/kBRiUVAQ-jo"
-        title="Addu Dive Hub diving video" loading="lazy"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <div id="addu-youtube-player" class="absolute inset-0 w-full h-full" aria-label="Addu Dive Hub YouTube channel videos"></div>
     </div>
+    <p class="text-sm text-slate-400 mt-3">Videos from Ahmed Hisham’s YouTube channel play in sequence and repeat.</p>
+    <script>
+      (function () {
+        const channelVideoIds = [
+          "gx5vPEBYj9M",
+          "MiFACxw2em0",
+          "kBRiUVAQ-jo",
+          "nbHeL4ejdLs",
+          "U10ABByeBG0"
+        ];
+        function startAdduChannelPlayer() {
+          if (!window.YT || !window.YT.Player) return;
+          new window.YT.Player("addu-youtube-player", {
+            width: "100%",
+            height: "100%",
+            videoId: channelVideoIds[0],
+            playerVars: {
+              autoplay: 1,
+              controls: 1,
+              playsinline: 1,
+              rel: 0,
+              mute: 1,
+              origin: window.location.origin
+            },
+            events: {
+              onReady: function (event) {
+                event.target.setLoop(true);
+                event.target.loadPlaylist({
+                  videoId: channelVideoIds,
+                  index: 0,
+                  startSeconds: 0
+                });
+              }
+            }
+          });
+        }
+        const youtubeApi = document.createElement("script");
+        youtubeApi.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(youtubeApi);
+        window.onYouTubeIframeAPIReady = startAdduChannelPlayer;
+      })();
+    </script>
   </div>
 </section>
 
